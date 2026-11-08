@@ -34,6 +34,6 @@ The `#sr-status` live region lives **outside** `#clock-grid` by necessity — in
 
 ## Service worker
 
-`sw.js` uses a cache-first strategy for same-origin requests, with `ASSETS` listing the precached files. Bump `CACHE` whenever cached assets change — the `activate` handler deletes every cache whose name doesn't match, and stale clients otherwise keep serving the old bundle. Any new asset file must be added to `ASSETS`. Note the `CACHE` value and the localStorage key are unrelated namespaces that happen to share a prefix; bumping the latter would wipe users' saved clocks.
+`sw.js` uses a cache-first strategy for same-origin requests, with `ASSETS` listing the precached files. Bump `CACHE` whenever cached assets change — the `activate` handler deletes older `progress-clocks-` caches, and stale clients otherwise keep serving the old bundle. It must never delete other cache names, because caches are shared with every site on `seetee.github.io`. Any new asset file must be added to `ASSETS`. Note the `CACHE` value and the localStorage key are unrelated namespaces that happen to share a prefix; bumping the latter would wipe users' saved clocks.
 
 All paths in `manifest.json`, `sw.js`, and `index.html` are relative (`./`) so the app works when served from a subdirectory such as GitHub Pages. Keep them that way.

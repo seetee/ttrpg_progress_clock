@@ -10,10 +10,11 @@ self.addEventListener('install', e => {
   );
 });
 
+// Caches are shared with every site on seetee.github.io, so only delete our own old versions.
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('progress-clocks-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
