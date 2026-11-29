@@ -114,8 +114,7 @@ body {
 .empty-state .muted  { font-size: 0.88rem; }
 
 .clock-card {
-  /* Chamfered plate, not a web card. The cut corners are the strongest single
-     marker in the npc overlay; same polygon, scaled up for a card. */
+  /* A glass plate from the npc overlay: translucent surface, faint accent edge. */
   background: var(--glass);
   border: 1px solid var(--faint);
   border-radius: var(--radius-md);
@@ -141,27 +140,40 @@ body {
 }
 .edit-mode .card-controls { display: flex; }
 
-.clock-svg {
+/* The clock is a real <button>; the SVG inside it is only the picture. */
+.clock-btn {
+  display: block;
   width: 100%;
   max-width: 220px;
   aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
   cursor: pointer;
   user-select: none;
   /* pan-y keeps the page scrollable from a clock; a scroll fires
      pointercancel, which aborts the press. */
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
-  border-radius: 50%;
-  display: block;
   transition: transform var(--ease);
 }
-.clock-svg:active { transform: scale(0.96); }
-.clock-svg:focus-visible {
+.clock-btn:active { transform: scale(0.96); }
+.clock-btn:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 6px;
-  border-radius: 50%;
+}
+.clock-svg {
+  display: block;
+  width: 100%;
 }
 
+/* Empty segments are outlined in the palette's base colour: their dark fill is
+   barely 1.1:1 against the card, the outline 3.8:1 or more (WCAG 1.4.11).
+   Filled segments get the same stroke in their own colour so both stay the
+   same size. */
+.clock-svg :is(.seg-f, .seg-e) { stroke: var(--c-base); stroke-width: 1; stroke-linejoin: round; }
 .clock-svg .seg-f { fill: var(--c-base); }
 .clock-svg .seg-e { fill: var(--c-empty); }
 
@@ -219,6 +231,7 @@ body {
   0%   { filter: brightness(0.4) saturate(0.3); }
   100% { filter: none; }
 }
+/* biome-ignore lint/complexity/noImportantStyles: must beat the pulse animation's higher-specificity rule for one flash */
 .clock-svg.dec-flash { animation: dec-flash 380ms ease-out forwards !important; }
 
 .clock-name {
@@ -472,8 +485,8 @@ dialog h2 {
   transition: border-color var(--ease), background var(--ease);
 }
 .palette-option input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
-.palette-option:has(input:checked) { border-color: var(--accent); background: var(--surface); }
 .palette-option:hover { background: var(--surface); }
+.palette-option:has(input:checked) { border-color: var(--accent); background: var(--surface); }
 .palette-swatch {
   width: 46px;
   height: 46px;
@@ -532,6 +545,7 @@ dialog h2 {
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
+  /* biome-ignore lint/complexity/noImportantStyles: a user's reduced-motion setting must override every animation */
   *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
 }
   </style>
@@ -541,6 +555,10 @@ dialog h2 {
   <main>
     <h1 class="sr-only">Progress Clocks</h1>
     <ul class="clock-grid" id="clock-grid"></ul>
+
+    <!-- Read as every clock's description (aria-describedby). hidden keeps it out
+         of the reading order; descriptions may still reference hidden text. -->
+    <p id="clock-hint" hidden>Enter or Space to advance. Backspace or long-press to step back.</p>
 
     <p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>
 
@@ -556,7 +574,7 @@ dialog h2 {
     </div>
 
     <div class="ui-overlay">
-      <button class="edit-toggle" id="edit-toggle"
+      <button type="button" class="edit-toggle" id="edit-toggle"
               aria-label="Edit mode"
               aria-pressed="false"
               title="Edit mode">
@@ -564,7 +582,7 @@ dialog h2 {
           <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
         </svg>
       </button>
-      <button class="fab" id="add-btn" aria-label="Add progress clock" title="Add clock">
+      <button type="button" class="fab" id="add-btn" aria-label="Add progress clock" title="Add clock">
         <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
           <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
         </svg>
@@ -578,7 +596,7 @@ dialog h2 {
 
       <div class="field">
         <label for="f-name">Name</label>
-        <input id="f-name" name="name" type="text"
+        <input id="f-name" name="name" type="text" autofocus
                required maxlength="40" autocomplete="off"
                placeholder="e.g. Mansion Alert">
       </div>
@@ -604,6 +622,6 @@ dialog h2 {
     </form>
   </dialog>
 
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>
