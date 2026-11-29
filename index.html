@@ -229,9 +229,10 @@ body {
   text-align: center;
   color: var(--on-surface);
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Wrap rather than truncate: an ellipsis hid the rest of the name with no
+     way to read it. Names are capped at 40 characters, so at most two lines. */
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 /* The rule under the name carries the same count as the ring: a linear read
@@ -547,36 +548,36 @@ dialog h2 {
   <main>
     <h1 class="sr-only">Progress Clocks</h1>
     <ul class="clock-grid" id="clock-grid"></ul>
+
+    <p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>
+
+    <div class="empty-state" id="empty-state" aria-live="polite">
+      <svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true" focusable="false">
+        <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor"
+                stroke-width="10" opacity="0.25"/>
+        <path d="M50 12 A38 38 0 0 1 88 50" fill="none" stroke="currentColor"
+              stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+      </svg>
+      <p>No clocks running.</p>
+      <p class="muted">Tap ✏ to enter edit mode, then + to add one.</p>
+    </div>
+
+    <div class="ui-overlay">
+      <button class="edit-toggle" id="edit-toggle"
+              aria-label="Edit mode"
+              aria-pressed="false"
+              title="Edit mode">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+        </svg>
+      </button>
+      <button class="fab" id="add-btn" aria-label="Add progress clock" title="Add clock">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+        </svg>
+      </button>
+    </div>
   </main>
-
-  <p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>
-
-  <div class="empty-state" id="empty-state" aria-live="polite">
-    <svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true" focusable="false">
-      <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor"
-              stroke-width="10" opacity="0.25"/>
-      <path d="M50 12 A38 38 0 0 1 88 50" fill="none" stroke="currentColor"
-            stroke-width="10" stroke-linecap="round" opacity="0.55"/>
-    </svg>
-    <p>No clocks running.</p>
-    <p class="muted">Tap ✏ to enter edit mode, then + to add one.</p>
-  </div>
-
-  <div class="ui-overlay">
-    <button class="edit-toggle" id="edit-toggle"
-            aria-label="Toggle edit mode"
-            aria-pressed="false"
-            title="Toggle edit mode">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-      </svg>
-    </button>
-    <button class="fab" id="add-btn" aria-label="Add progress clock" title="Add clock">
-      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
-        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-      </svg>
-    </button>
-  </div>
 
   <dialog id="clock-dialog" aria-labelledby="dialog-heading">
     <form id="clock-form" method="dialog" novalidate>
