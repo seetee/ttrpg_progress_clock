@@ -39,7 +39,15 @@ To edit clocks (add, rename, reset, delete): tap the **✏ pencil icon** bottom-
 
 ## Testing
 
-There are no automated tests yet. After a change, check by hand in a served copy:
+The model and the pure view helpers have unit tests on Node's built-in runner (Node 22 or later), and Biome checks formatting and lint:
+
+```bash
+npm install   # once: installs the pinned linter, the only dev dependency
+npm test
+npx biome check .
+```
+
+Interaction is checked by hand, in a served copy:
 
 1. In edit mode, add a clock, then edit and delete it with the keyboard alone; focus must stay on a visible control throughout.
 2. Tap a clock to advance it, long-press to step back; right-click and press-drag-away must not tick.
