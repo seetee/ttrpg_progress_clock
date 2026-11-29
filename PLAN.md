@@ -51,3 +51,27 @@ Each step leaves the app working.
 - Playwright or any browser automation.
 - Any dependency that ships to users; Biome is development-only.
 - Opening the app from `file://`: ES modules need a server.
+
+## Status 2026-11-29
+
+Merged in PR #3 and live on GitHub Pages (service-worker cache
+`progress-clocks-v7`). `npm test` and `npx biome check` pass. The other
+service workers on `seetee.github.io` (`jobbar_du_som_du_ska`, `streak`)
+delete only their own caches, so they cannot wipe this app's.
+
+Not yet verified, so this plan is not done:
+
+- [ ] The manual checklist (README → Testing) on desktop and a phone.
+      Never tested: real tap, long-press and drag-away; a real screen
+      reader (NVDA, Orca, TalkBack) reading the hint and activating the
+      clock; an installed copy updating from cache v6.
+
+## Next, in order
+
+1. Fix whatever the manual checklist turns up.
+2. Tag **v1.3** with release notes from PRs #1–3. The version badge
+   still shows v1.2.
+3. Plan CI: a GitHub Actions workflow that runs `npm test` and
+   `npx biome check .` on pull requests, plus a test-status badge.
+   Open questions: should it block merging, and should it also run on
+   pushes to `main`?
