@@ -74,6 +74,6 @@ Warm phosphor on cold machined glass, by way of the [npc](https://github.com/see
 
 Vanilla HTML, CSS, and JavaScript as native ES modules — no build step, no framework, no runtime dependencies. `model.js` holds the clocks and their storage, `view.js` turns them into markup, and `app.js` wires events between the two. All colours are defined in `oklch()`.
 
-Ticking a clock patches that one card in place rather than re-rendering the grid, so keyboard focus survives and CSS transitions can actually run. Clocks are `<button>`-role controls inside a real list, with changes announced through a live region.
+Ticking a clock patches that one card in place rather than re-rendering the grid, so keyboard focus survives and CSS transitions can actually run. Each clock is a real `<button>` inside a real list, described by a shared hint that explains how to step back, with changes announced through a live region.
 
 Uses registered custom properties (`@property`), View Transitions, and `@starting-style` — all Baseline. Animations respect `prefers-reduced-motion`. All text meets WCAG AA contrast, checked against the brightest point of the background rather than its average. Empty clock segments do not yet reach the 3:1 non-text contrast WCAG asks for.

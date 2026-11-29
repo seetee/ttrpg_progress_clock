@@ -162,43 +162,41 @@ function initEvents() {
   const grid = document.getElementById('clock-grid');
   const dialog = document.getElementById('clock-dialog');
 
+  // The clock under an event, as [button, its clock id], or [] when there is none.
+  const clockAt = el => {
+    const btn = el.closest('.clock-btn');
+    const id = btn?.closest('.clock-card')?.dataset.id;
+    return id ? [btn, id] : [];
+  };
+
   grid.addEventListener('pointerdown', e => {
-    const svg = e.target.closest('.clock-svg');
-    if (!svg || e.button !== 0) return; // right/middle click must not tick
-    const card = svg.closest('.clock-card');
-    if (!card) return;
-    svg.setPointerCapture(e.pointerId);
+    const [btn, id] = clockAt(e.target);
+    if (!btn || e.button !== 0) return; // right/middle click must not tick
+    btn.setPointerCapture(e.pointerId);
     e.preventDefault(); // no text selection or emulated mouse events during long-press
-    pointerDown(card.dataset.id, svg);
+    pointerDown(id, btn.querySelector('.clock-svg'));
   });
 
   grid.addEventListener('pointerup', e => {
-    const svg = e.target.closest('.clock-svg');
-    if (!svg) return;
-    const card = svg.closest('.clock-card');
-    if (!card) return;
+    const [btn, id] = clockAt(e.target);
+    if (!btn) return;
     // Capture routes the release here even off the clock; dragging away cancels.
-    if (document.elementFromPoint(e.clientX, e.clientY)?.closest('.clock-svg') !== svg) {
+    if (document.elementFromPoint(e.clientX, e.clientY)?.closest('.clock-btn') !== btn) {
       pointerCancel();
       return;
     }
-    pointerUp(card.dataset.id);
+    pointerUp(id);
   });
 
   grid.addEventListener('pointercancel', pointerCancel);
 
-  // Keyboard: Enter/Space on a focused clock = advance; Backspace = decrement
+  // Enter and Space activate the native button, which arrives as a click (below).
+  // A held Enter repeats that activation, so repeats are swallowed. Backspace steps back.
   grid.addEventListener('keydown', e => {
-    const svg = e.target.closest('.clock-svg');
-    if (!svg || e.repeat) return; // a held key must not race the clock to full
-    const card = svg.closest('.clock-card');
-    if (!card) return;
-    const id = card.dataset.id;
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      advance(id);
-    }
-    if (e.key === 'Backspace') {
+    const [btn, id] = clockAt(e.target);
+    if (!btn) return;
+    if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+    else if (e.key === 'Backspace') {
       e.preventDefault();
       decrement(id);
     }
@@ -206,17 +204,22 @@ function initEvents() {
 
   // Prevent context menu from interrupting long-press on touch
   grid.addEventListener('contextmenu', e => {
-    if (e.target.closest('.clock-svg')) e.preventDefault();
+    if (e.target.closest('.clock-btn')) e.preventDefault();
   });
 
-  // Card action buttons. DevTools flags this listener as "clickable elements must
-  // be focusable" — a false positive: it only acts on the real <button>s inside cards.
   grid.addEventListener('click', e => {
+    // Keyboard and assistive-technology activation arrive as a click with
+    // detail 0 and no pointer events; pointer taps were handled on pointerup.
+    const [clock, id] = clockAt(e.target);
+    if (clock) {
+      if (e.detail === 0) advance(id);
+      return;
+    }
+    // Card action buttons. DevTools flags this listener as "clickable elements must
+    // be focusable" — a false positive: it only acts on the real <button>s inside cards.
     const btn = e.target.closest('[data-action]');
-    if (!btn) return;
-    const card = btn.closest('.clock-card');
-    if (!card) return;
-    handleCardAction(btn.dataset.action, card.dataset.id);
+    const card = btn?.closest('.clock-card');
+    if (card) handleCardAction(btn.dataset.action, card.dataset.id);
   });
 
   document.getElementById('edit-toggle').addEventListener('click', () => {

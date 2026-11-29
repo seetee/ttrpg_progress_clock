@@ -46,7 +46,7 @@ export function clockLabel(c) {
   return `${c.name}, ${c.filled} of ${c.segments} filled`;
 }
 
-function clockSVG(clock) {
+function clockButton(clock) {
   const { segments, filled, palette: palKey } = clock;
   const pal = PALETTES[palKey];
   // Small gap between segments, proportionally smaller for low counts
@@ -66,14 +66,17 @@ function clockSVG(clock) {
     ? `<circle class="sweep-arc" cx="${CX}" cy="${CY}" r="${(OR + IR) / 2}" fill="none" stroke="var(--c-mid)" stroke-width="${OR - IR}" stroke-dasharray="28 ${Math.PI * (OR + IR) - 28}" stroke-linecap="round" opacity="0.38"/>`
     : '';
 
+  // A real <button> carries the name, state and keyboard behaviour; the SVG is
+  // decoration. #clock-hint (in index.html) explains how to step back.
   // The completion ring is always present so updateClock() only toggles classes,
   // never adds or removes nodes; CSS hides it unless the card is .is-complete.
-  return `<svg class="clock-svg"
-     viewBox="0 0 100 100"
-     role="button"
+  return `<button type="button" class="clock-btn"
      aria-label="${escHtml(clockLabel(clock))}"
-     tabindex="0"
-     style="${vars}"><circle class="complete-ring" cx="${CX}" cy="${CY}" r="48"/>${paths}${sweep}<circle class="clock-center" cx="${CX}" cy="${CY}" r="${IR - 5}"/><text class="clock-text" x="${CX}" y="${CY}">${filled}/${segments}</text></svg>`;
+     aria-describedby="clock-hint"><svg class="clock-svg"
+     viewBox="0 0 100 100"
+     aria-hidden="true"
+     focusable="false"
+     style="${vars}"><circle class="complete-ring" cx="${CX}" cy="${CY}" r="48"/>${paths}${sweep}<circle class="clock-center" cx="${CX}" cy="${CY}" r="${IR - 5}"/><text class="clock-text" x="${CX}" y="${CY}">${filled}/${segments}</text></svg></button>`;
 }
 
 // --fill and --ratio drive the underline rule and the animation tempo; both
@@ -113,7 +116,7 @@ export function renderAll(clocks) {
         data-animated="${pal.animated || false}"
         data-sweep="${pal.sweep || false}"
         style="--c-glow:${pal.glow};--c-base:${pal.base};--c-empty:${pal.empty};${fill}"
-      >${clockSVG(c)}<h2 class="clock-name">${escHtml(c.name)}</h2><div class="card-controls" role="group" aria-label="Controls for ${escHtml(c.name)}">${controlButton('reset', 'Reset', c.name)}${controlButton('edit', 'Edit', c.name)}${controlButton('delete', 'Delete', c.name)}</div></li>`;
+      >${clockButton(c)}<h2 class="clock-name">${escHtml(c.name)}</h2><div class="card-controls" role="group" aria-label="Controls for ${escHtml(c.name)}">${controlButton('reset', 'Reset', c.name)}${controlButton('edit', 'Edit', c.name)}${controlButton('delete', 'Delete', c.name)}</div></li>`;
     })
     .join('');
 }
@@ -131,7 +134,7 @@ export function updateClock(c) {
     p.classList.toggle('seg-e', i >= c.filled);
   });
   svg.querySelector('.clock-text').textContent = `${c.filled}/${c.segments}`;
-  svg.setAttribute('aria-label', clockLabel(c));
+  card.querySelector('.clock-btn').setAttribute('aria-label', clockLabel(c));
 
   for (const [k, v] of Object.entries(fillVars(c))) card.style.setProperty(k, v);
   card.classList.toggle('is-complete', c.filled === c.segments);

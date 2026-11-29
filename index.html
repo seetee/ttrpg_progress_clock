@@ -140,25 +140,33 @@ body {
 }
 .edit-mode .card-controls { display: flex; }
 
-.clock-svg {
+/* The clock is a real <button>; the SVG inside it is only the picture. */
+.clock-btn {
+  display: block;
   width: 100%;
   max-width: 220px;
   aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
   cursor: pointer;
   user-select: none;
   /* pan-y keeps the page scrollable from a clock; a scroll fires
      pointercancel, which aborts the press. */
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
-  border-radius: 50%;
-  display: block;
   transition: transform var(--ease);
 }
-.clock-svg:active { transform: scale(0.96); }
-.clock-svg:focus-visible {
+.clock-btn:active { transform: scale(0.96); }
+.clock-btn:focus-visible {
   outline: 3px solid var(--accent);
   outline-offset: 6px;
-  border-radius: 50%;
+}
+.clock-svg {
+  display: block;
+  width: 100%;
 }
 
 .clock-svg .seg-f { fill: var(--c-base); }
@@ -542,6 +550,10 @@ dialog h2 {
   <main>
     <h1 class="sr-only">Progress Clocks</h1>
     <ul class="clock-grid" id="clock-grid"></ul>
+
+    <!-- Read as every clock's description (aria-describedby). hidden keeps it out
+         of the reading order; descriptions may still reference hidden text. -->
+    <p id="clock-hint" hidden>Enter or Space to advance. Backspace or long-press to step back.</p>
 
     <p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>
 
