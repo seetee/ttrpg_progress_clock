@@ -13,6 +13,7 @@
         content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
                  img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -28,7 +29,11 @@
   --on-surface:   oklch(91% 0.010 60);
   --on-muted:     oklch(64% 0.012 58);
   --accent:       oklch(70% 0.160 58);
-  --accent-dk:    oklch(56% 0.160 55);
+  /* Light text on a darker amber only reached 3.7:1, so everything on an
+     accent fill uses dark text, and hover lightens instead of darkening. */
+  --accent-hi:    oklch(78% 0.140 60);
+  --on-accent:    oklch(12% 0.020 55);
+  --accent-glow:  color-mix(in oklch, var(--accent) 45%, transparent);
   --radius-sm:  0.5rem;
   --radius-md:  1.0rem;
   --radius-lg:  1.5rem;
@@ -141,7 +146,9 @@ body {
   aspect-ratio: 1;
   cursor: pointer;
   user-select: none;
-  touch-action: none;
+  /* pan-y keeps the page scrollable from a clock; a scroll fires
+     pointercancel, which aborts the press. */
+  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
   border-radius: 50%;
   display: block;
@@ -334,7 +341,6 @@ dialog {
   color: var(--on-surface);
   border: 1px solid var(--faint);
   border-radius: var(--radius-lg);
-  padding: 2rem;
   max-width: min(460px, calc(100vw - 2rem));
   width: 100%;
   margin: auto;
@@ -347,6 +353,9 @@ dialog {
   transition: opacity 200ms ease, transform 200ms ease,
               overlay 200ms ease allow-discrete, display 200ms ease allow-discrete;
 }
+/* Padding lives on the form, not the dialog: a click on the dialog element
+   itself is how app.js recognises a backdrop click. */
+dialog > form { padding: 2rem; }
 dialog[open] { opacity: 1; transform: none; }
 @starting-style {
   dialog[open] { opacity: 0; transform: scale(0.97) translateY(10px); }
@@ -418,14 +427,16 @@ dialog h2 {
   font-weight: 600;
   transition: all var(--ease);
 }
-.chip input[type="radio"]:checked + span {
-  background: var(--accent-dk);
-  border-color: var(--accent);
-  color: var(--on-surface);
-}
 .chip:hover span, .chip input[type="radio"]:focus-visible + span {
   border-color: var(--accent);
   color: var(--on-surface);
+}
+/* After the focus rule, which has equal specificity: a focused checked chip
+   must keep dark text on its amber fill. */
+.chip input[type="radio"]:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 .custom-number {
@@ -505,8 +516,8 @@ dialog h2 {
 }
 .btn-ghost { background: transparent; color: var(--on-muted); }
 .btn-ghost:hover { background: var(--surface); color: var(--on-surface); }
-.btn-primary { background: var(--accent); color: oklch(12% 0.02 55); }
-.btn-primary:hover { background: var(--accent-dk); color: var(--on-surface); }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-hi); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 

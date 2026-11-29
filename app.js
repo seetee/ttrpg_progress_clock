@@ -59,13 +59,15 @@ let editMode  = false;
 let editingId = null;
 
 // ── Persistence ───────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'progress-clocks-v1';
+
 function save() {
-  try { localStorage.setItem('progress-clocks-v1', JSON.stringify(clocks)); } catch {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clocks)); } catch {}
 }
 
 function load() {
   let raw;
-  try { raw = JSON.parse(localStorage.getItem('progress-clocks-v1') || '[]'); }
+  try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
   catch { raw = []; }
   clocks = sanitize(raw);
 }
@@ -83,7 +85,8 @@ function sanitize(raw) {
       name:     c.name,
       segments,
       filled:   Math.min(segments, Math.max(0, Math.round(Number(c.filled)) || 0)),
-      palette:  c.palette in PALETTES ? c.palette : 'crimson',
+      // hasOwn, not `in`: `in` also accepts inherited keys like "constructor"
+      palette:  Object.hasOwn(PALETTES, c.palette) ? c.palette : 'crimson',
     }];
   });
 }
@@ -161,7 +164,7 @@ function renderAll() {
     const done = c.filled === c.segments;
     return `<li
         class="clock-card${done ? ' is-complete' : ''}"
-        data-id="${c.id}"
+        data-id="${escHtml(c.id)}"
         data-animated="${pal.animated || false}"
         data-sweep="${pal.sweep || false}"
         style="--c-glow:${pal.glow};--c-base:${pal.base};--c-empty:${pal.empty};--fill:${fmt(c.filled / c.segments * 100)}%;--ratio:${fmt(c.filled / c.segments)}"
@@ -174,7 +177,7 @@ function renderAll() {
 // once) and restarts every CSS transition from scratch.
 function updateClock(id) {
   const c    = clocks.find(c => c.id === id);
-  const card = document.querySelector(`.clock-card[data-id="${id}"]`);
+  const card = document.querySelector(`.clock-card[data-id="${CSS.escape(id)}"]`);
   if (!c || !card) return;
 
   const svg = card.querySelector('.clock-svg');
@@ -198,10 +201,18 @@ function announce(msg) {
 
 // Cards genuinely appearing/disappearing (add, edit, delete) get a cross-fade.
 // Ticking never comes through here — updateClock() patches in place instead.
+// Resolves once the new grid is in the DOM, so callers can move focus into it.
 function render() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || !document.startViewTransition) { renderAll(); return; }
-  document.startViewTransition(() => renderAll());
+  if (reduced || !document.startViewTransition) { renderAll(); return Promise.resolve(); }
+  return document.startViewTransition(renderAll).updateCallbackDone;
+}
+
+// A rebuild destroys the focused control; move focus to its replacement, or
+// to the add button when the card is gone.
+function focusCardControl(id, selector) {
+  const el = id && document.querySelector(`.clock-card[data-id="${CSS.escape(id)}"] ${selector}`);
+  (el || document.getElementById('add-btn')).focus();
 }
 
 function escHtml(s) {
@@ -267,10 +278,13 @@ function pointerCancel() {
 // ── Card action buttons ───────────────────────────────────────────────────────
 function handleCardAction(action, id) {
   if (action === 'delete') {
-    if (!confirm('Delete this clock?')) return;
-    clocks = clocks.filter(c => c.id !== id);
+    const i = clocks.findIndex(c => c.id === id);
+    if (i === -1 || !confirm(`Delete “${clocks[i].name}”?`)) return;
+    const [gone] = clocks.splice(i, 1);
     save();
-    render();
+    announce(`${gone.name} deleted`);
+    // Land on the delete button of whichever card slid into its place
+    render().then(() => focusCardControl((clocks[i] ?? clocks[i - 1])?.id, '[data-action="delete"]'));
   }
   if (action === 'reset') {
     const c = clocks.find(c => c.id === id);
@@ -348,11 +362,20 @@ function openDialog(clock = null) {
   setTimeout(() => form.elements['name'].focus(), 50);
 }
 
+// Show the browser's own validation bubble with a custom message, then clear
+// the error so the field is valid again as soon as the user edits it.
+function rejectField(input, msg) {
+  input.setCustomValidity(msg);
+  input.reportValidity();
+  input.setCustomValidity('');
+}
+
 function handleDialogSubmit(e) {
   e.preventDefault();
   const form = document.getElementById('clock-form');
   const name = form.elements['name'].value.trim();
-  if (!name) { form.elements['name'].reportValidity(); return; }
+  // `required` alone passes a name of only spaces, so check the trimmed value
+  if (!name) { rejectField(form.elements['name'], 'Enter a name'); return; }
 
   const checkedSeg = form.querySelector('input[name="segments"]:checked');
   if (!checkedSeg) return; // shouldn't happen, but guard anyway
@@ -362,9 +385,7 @@ function handleDialogSubmit(e) {
     const custom = document.getElementById('f-custom');
     segments = parseInt(custom.value, 10);
     if (!segments || segments < 2 || segments > 20) {
-      custom.setCustomValidity('Enter a number from 2 to 20');
-      custom.reportValidity();
-      custom.setCustomValidity('');
+      rejectField(custom, 'Enter a number from 2 to 20');
       return;
     }
   } else {
@@ -374,8 +395,9 @@ function handleDialogSubmit(e) {
 
   const palette = (form.querySelector('input[name="palette"]:checked') || {}).value || 'crimson';
 
-  if (editingId) {
-    const c = clocks.find(c => c.id === editingId);
+  const editedId = editingId;
+  if (editedId) {
+    const c = clocks.find(c => c.id === editedId);
     if (c) {
       c.name    = name;
       c.palette = palette;
@@ -387,11 +409,15 @@ function handleDialogSubmit(e) {
     editingId = null;
   } else {
     clocks.push({ id: crypto.randomUUID(), name, segments, filled: 0, palette });
+    announce(`${name} added`);
   }
 
   save();
-  render();
+  // Closing returns focus to the opener; for Edit that button is about to be
+  // replaced, so focus its successor once the rebuild lands. The FAB survives.
+  const rendered = render();
   document.getElementById('clock-dialog').close();
+  if (editedId) rendered.then(() => focusCardControl(editedId, '[data-action="edit"]'));
 }
 
 // ── Wake Lock (keep screen on) ────────────────────────────────────────────────
@@ -409,11 +435,11 @@ function initEvents() {
   // Pointer events — delegated to grid
   grid.addEventListener('pointerdown', e => {
     const svg = e.target.closest('.clock-svg');
-    if (!svg) return;
+    if (!svg || e.button !== 0) return; // right/middle click must not tick
     const card = svg.closest('.clock-card');
     if (!card) return;
     svg.setPointerCapture(e.pointerId);
-    e.preventDefault(); // prevent scroll/zoom during long-press
+    e.preventDefault(); // no text selection or emulated mouse events during long-press
     pointerDown(e, card.dataset.id, svg);
   });
 
@@ -422,6 +448,11 @@ function initEvents() {
     if (!svg) return;
     const card = svg.closest('.clock-card');
     if (!card) return;
+    // Capture routes the release here even off the clock; dragging away cancels.
+    if (document.elementFromPoint(e.clientX, e.clientY)?.closest('.clock-svg') !== svg) {
+      pointerCancel();
+      return;
+    }
     pointerUp(card.dataset.id);
   });
 
@@ -430,7 +461,7 @@ function initEvents() {
   // Keyboard: Enter/Space on focused SVG = advance; Backspace = decrement
   grid.addEventListener('keydown', e => {
     const svg = e.target.closest('.clock-svg');
-    if (!svg) return;
+    if (!svg || e.repeat) return; // a held key must not race the clock to full
     const card = svg.closest('.clock-card');
     if (!card) return;
     const id = card.dataset.id;
@@ -480,6 +511,15 @@ function initEvents() {
       editingId = null;
       e.currentTarget.close();
     }
+  });
+
+  // Another tab or window saved (e.g. a GM window driving a player display):
+  // adopt its clocks, or this window's stale copy overwrites them on its next save.
+  // key is null when storage was cleared entirely.
+  window.addEventListener('storage', e => {
+    if (e.key !== null && e.key !== STORAGE_KEY) return;
+    load();
+    renderAll();
   });
 
   // Re-acquire wake lock when tab becomes visible

@@ -19,7 +19,7 @@ CSS is inline in `index.html`'s `<style>` block by design — there is no separa
 ## Architecture — all in `app.js`
 
 - **`PALETTES`** — the single source of colour truth. Each entry supplies `base`/`mid`/`empty`/`glow` in `oklch()`, plus optional behaviour flags `animated` (CSS pulse) and `sweep` (rotating arc overlay). Adding a palette is a one-object edit; the dialog swatches, the card, and the SVG all read from it. The flags are surfaced to CSS as `data-animated` / `data-sweep` attributes on `.clock-card`, the colours as inline `--c-*` properties.
-- **Three render paths, and the distinction matters.** `updateClock(id)` patches a single card for ticks — never route a tick through a re-render, because replacing the grid destroys the focused element (a keyboard user could then advance only once) and restarts every CSS transition. `render()` wraps a full rebuild in a View Transition for add/edit/delete. `renderAll()` is the raw rebuild, called directly only by `init()`. All interpolated user text goes through `escHtml()`.
+- **Three render paths, and the distinction matters.** `updateClock(id)` patches a single card for ticks — never route a tick through a re-render, because replacing the grid destroys the focused element (a keyboard user could then advance only once) and restarts every CSS transition. `render()` wraps a full rebuild in a View Transition for add/edit/delete, and returns a promise that resolves once the new grid exists — move focus onto the replacement control after it (`focusCardControl()`), since the rebuild destroyed the old one. `renderAll()` is the raw rebuild, called directly only by `init()` and the cross-window `storage` listener (a tick in another window shouldn't cross-fade this one). All interpolated user text goes through `escHtml()`.
 - **Event delegation** — every listener is attached once to `#clock-grid` (or a fixed `#id`) in `initEvents()`, never to rendered cards, precisely because a rebuild destroys them.
 
 State persists as JSON under the `progress-clocks-v1` localStorage key.
@@ -37,3 +37,5 @@ The `#sr-status` live region lives **outside** `#clock-grid` by necessity — in
 `sw.js` uses a cache-first strategy for same-origin requests, with `ASSETS` listing the precached files. Bump `CACHE` whenever cached assets change — the `activate` handler deletes older `progress-clocks-` caches, and stale clients otherwise keep serving the old bundle. It must never delete other cache names, because caches are shared with every site on `seetee.github.io`. Any new asset file must be added to `ASSETS`. Note the `CACHE` value and the localStorage key are unrelated namespaces that happen to share a prefix; bumping the latter would wipe users' saved clocks.
 
 All paths in `manifest.json`, `sw.js`, and `index.html` are relative (`./`) so the app works when served from a subdirectory such as GitHub Pages. Keep them that way.
+
+Git: Claude visible
