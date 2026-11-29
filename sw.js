@@ -20,8 +20,9 @@ self.addEventListener('activate', e => {
 });
 
 self.addEventListener('fetch', e => {
-  // Cache-first for same-origin assets, network-first otherwise
+  // Cache-first for same-origin requests; anything else goes untouched to the network.
+  // Look only in our own cache: caches.match() would search every site's on the origin.
   if (new URL(e.request.url).origin === self.location.origin) {
-    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request)));
+    e.respondWith(caches.open(CACHE).then(c => c.match(e.request)).then(r => r || fetch(e.request)));
   }
 });
