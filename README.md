@@ -52,8 +52,11 @@ Interaction is checked by hand, in a served copy:
 1. In edit mode, add a clock, then edit and delete it with the keyboard alone; focus must stay on a visible control throughout.
 2. Tap a clock to advance it, long-press to step back; right-click and press-drag-away must not tick.
 3. Tab to a clock: Enter or Space advances it once, even when held; Backspace steps back.
-4. With two tabs open, a tick in one appears in the other.
-5. Reload offline (DevTools → Network → Offline): the app still loads.
+4. In edit mode, each card's **−** button steps it back and the change is announced.
+5. With a screen reader, a focused clock reads its name, its count, and the hint about stepping back.
+6. Empty segments are clearly outlined in every palette, in a dim room too.
+7. With two tabs open, a tick in one appears in the other.
+8. Reload offline (DevTools → Network → Offline): the app still loads.
 
 ## License
 

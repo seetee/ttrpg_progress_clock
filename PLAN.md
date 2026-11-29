@@ -5,11 +5,11 @@ Each step leaves the app working.
 
 ## Steps
 
-- [ ] **1. Tooling.** `package.json` (`"type": "module"`, private, no
+- [x] **1. Tooling.** `package.json` (`"type": "module"`, private, no
       runtime dependencies) with `@biomejs/biome` pinned to exactly
       `2.6.9` and a `package-lock.json`. `biome.json` matches the existing
       style (2-space indent, single quotes). `node_modules/` git-ignored.
-- [ ] **2. Split into ES modules, no behaviour change.** `model.js`
+- [x] **2. Split into ES modules, no behaviour change.** `model.js`
       (palettes, presets, sanitize, persistence, clock mutations),
       `view.js` (SVG, rendering, focus), `app.js` (events, dialog, wake
       lock, SW registration), loaded via `type="module"`. Service-worker
@@ -17,18 +17,27 @@ Each step leaves the app working.
       listener moves to `initEvents()`, `editingId` resets on the dialog's
       `close` event, `autofocus` replaces the focus `setTimeout`, and the
       stale "chamfered" comment is corrected.
-- [ ] **3. Tests** in `test/*.test.js` via `npm test` (`node --test`):
+- [x] **3. Tests** in `test/*.test.js` via `npm test` (`node --test`):
       `sanitize()`, `arcPath()`, `escHtml()`, `clockLabel()`, and the
       advance/decrement/edit limits.
-- [ ] **4. Clock as `<button>`** with an `aria-hidden` SVG inside; the
+- [x] **4. Clock as `<button>`** with an `aria-hidden` SVG inside; the
       native button handles Enter/Space, Backspace stays. One shared
       hidden hint ("Enter or Space to advance, Backspace or long-press to
       step back") linked from every clock with `aria-describedby`.
-- [ ] **5. Outlined empty segments:** stroke in the palette's base colour
+- [x] **5. Outlined empty segments:** stroke in the palette's base colour
       (3.8–9.2:1 against the card), slightly wider gaps.
-- [ ] **6. −1 button in edit mode**, delegated through `data-action`.
-- [ ] **7. Docs:** README (server-only running, tests, lint, features, AA
+- [x] **6. −1 button in edit mode**, delegated through `data-action`.
+- [x] **7. Docs:** README (server-only running, tests, lint, features, AA
       claim), `CLAUDE.md` (architecture, tests and dev dependency).
+
+## Deviations
+
+- Step 1 also applied Biome's formatting (its own commit) and fixed its
+  first lint findings: dead code, missing button types, icon titles.
+- Step 2 moved `--fill`/`--ratio` into one helper, `fillVars()`, which
+  removes the "keep the two in step" rule from `CLAUDE.md`.
+- The README and `CLAUDE.md` were updated in each step's own commit, so
+  step 7 only completed the manual checklist.
 
 ## Done when
 
