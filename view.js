@@ -49,8 +49,10 @@ export function clockLabel(c) {
 function clockButton(clock) {
   const { segments, filled, palette: palKey } = clock;
   const pal = PALETTES[palKey];
-  // Small gap between segments, proportionally smaller for low counts
-  const GAP = Math.max(1.5, Math.min(4, (360 / segments) * 0.09));
+  // Gap between segments in degrees. Each segment's 1-unit outline (see the
+  // .seg-* CSS) eats half a unit into the gap on both sides, so this is wider
+  // than the gap you see: ~1.9 units remain at the inner edge for 6 segments.
+  const GAP = Math.max(4, Math.min(6, (360 / segments) * 0.12));
   const span = 360 / segments;
 
   let paths = '';

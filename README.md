@@ -76,4 +76,4 @@ Vanilla HTML, CSS, and JavaScript as native ES modules — no build step, no fra
 
 Ticking a clock patches that one card in place rather than re-rendering the grid, so keyboard focus survives and CSS transitions can actually run. Each clock is a real `<button>` inside a real list, described by a shared hint that explains how to step back, with changes announced through a live region.
 
-Uses registered custom properties (`@property`), View Transitions, and `@starting-style` — all Baseline. Animations respect `prefers-reduced-motion`. All text meets WCAG AA contrast, checked against the brightest point of the background rather than its average. Empty clock segments do not yet reach the 3:1 non-text contrast WCAG asks for.
+Uses registered custom properties (`@property`), View Transitions, and `@starting-style` — all Baseline. Animations respect `prefers-reduced-motion`. WCAG AA contrast throughout, checked against the brightest point of the background rather than its average: text at 4.5:1 or more, and clock segments outlined in their palette colour at 3.8:1 or more, so an empty segment stays visible against the card.

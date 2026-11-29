@@ -169,6 +169,11 @@ body {
   width: 100%;
 }
 
+/* Empty segments are outlined in the palette's base colour: their dark fill is
+   barely 1.1:1 against the card, the outline 3.8:1 or more (WCAG 1.4.11).
+   Filled segments get the same stroke in their own colour so both stay the
+   same size. */
+.clock-svg :is(.seg-f, .seg-e) { stroke: var(--c-base); stroke-width: 1; stroke-linejoin: round; }
 .clock-svg .seg-f { fill: var(--c-base); }
 .clock-svg .seg-e { fill: var(--c-empty); }
 
