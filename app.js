@@ -59,13 +59,15 @@ let editMode  = false;
 let editingId = null;
 
 // ── Persistence ───────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'progress-clocks-v1';
+
 function save() {
-  try { localStorage.setItem('progress-clocks-v1', JSON.stringify(clocks)); } catch {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(clocks)); } catch {}
 }
 
 function load() {
   let raw;
-  try { raw = JSON.parse(localStorage.getItem('progress-clocks-v1') || '[]'); }
+  try { raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
   catch { raw = []; }
   clocks = sanitize(raw);
 }
@@ -493,6 +495,15 @@ function initEvents() {
       editingId = null;
       e.currentTarget.close();
     }
+  });
+
+  // Another tab or window saved (e.g. a GM window driving a player display):
+  // adopt its clocks, or this window's stale copy overwrites them on its next save.
+  // key is null when storage was cleared entirely.
+  window.addEventListener('storage', e => {
+    if (e.key !== null && e.key !== STORAGE_KEY) return;
+    load();
+    renderAll();
   });
 
   // Re-acquire wake lock when tab becomes visible
