@@ -114,8 +114,7 @@ body {
 .empty-state .muted  { font-size: 0.88rem; }
 
 .clock-card {
-  /* Chamfered plate, not a web card. The cut corners are the strongest single
-     marker in the npc overlay; same polygon, scaled up for a card. */
+  /* A glass plate from the npc overlay: translucent surface, faint accent edge. */
   background: var(--glass);
   border: 1px solid var(--faint);
   border-radius: var(--radius-md);
@@ -580,7 +579,7 @@ dialog h2 {
 
       <div class="field">
         <label for="f-name">Name</label>
-        <input id="f-name" name="name" type="text"
+        <input id="f-name" name="name" type="text" autofocus
                required maxlength="40" autocomplete="off"
                placeholder="e.g. Mansion Alert">
       </div>
@@ -606,6 +605,6 @@ dialog h2 {
     </form>
   </dialog>
 
-  <script src="app.js" defer></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

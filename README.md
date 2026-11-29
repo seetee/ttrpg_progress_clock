@@ -33,7 +33,7 @@ Serve the folder with any static file server and open <http://localhost:8000/>:
 python3 -m http.server
 ```
 
-Opening `index.html` straight from disk shows the clocks, but the service worker and install prompt need a server.
+The app is built from native ES modules, which browsers refuse to load from `file://`, so opening `index.html` straight from disk shows a blank page.
 
 To edit clocks (add, rename, reset, delete): tap the **✏ pencil icon** bottom-left to enter edit mode. Tap again to hide the controls before showing the screen to your players.
 
@@ -64,7 +64,7 @@ Warm phosphor on cold machined glass, by way of the [npc](https://github.com/see
 
 ## Technical notes
 
-Vanilla HTML, CSS, and JavaScript — no build step, no framework, no dependencies. All colours are defined in `oklch()`.
+Vanilla HTML, CSS, and JavaScript as native ES modules — no build step, no framework, no runtime dependencies. `model.js` holds the clocks and their storage, `view.js` turns them into markup, and `app.js` wires events between the two. All colours are defined in `oklch()`.
 
 Ticking a clock patches that one card in place rather than re-rendering the grid, so keyboard focus survives and CSS transitions can actually run. Clocks are `<button>`-role controls inside a real list, with changes announced through a live region.
 

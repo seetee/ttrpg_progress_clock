@@ -1,8 +1,10 @@
-const CACHE = 'progress-clocks-v6';
+const CACHE = 'progress-clocks-v7';
 const ASSETS = [
   './',
   './index.html',
   './app.js',
+  './model.js',
+  './view.js',
   './manifest.json',
   './icon.svg',
   './icon-maskable.svg',
