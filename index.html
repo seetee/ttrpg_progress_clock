@@ -28,7 +28,10 @@
   --on-surface:   oklch(91% 0.010 60);
   --on-muted:     oklch(64% 0.012 58);
   --accent:       oklch(70% 0.160 58);
-  --accent-dk:    oklch(56% 0.160 55);
+  /* Light text on a darker amber only reached 3.7:1, so everything on an
+     accent fill uses dark text, and hover lightens instead of darkening. */
+  --accent-hi:    oklch(78% 0.140 60);
+  --on-accent:    oklch(12% 0.020 55);
   --accent-glow:  color-mix(in oklch, var(--accent) 45%, transparent);
   --radius-sm:  0.5rem;
   --radius-md:  1.0rem;
@@ -421,14 +424,16 @@ dialog h2 {
   font-weight: 600;
   transition: all var(--ease);
 }
-.chip input[type="radio"]:checked + span {
-  background: var(--accent-dk);
-  border-color: var(--accent);
-  color: var(--on-surface);
-}
 .chip:hover span, .chip input[type="radio"]:focus-visible + span {
   border-color: var(--accent);
   color: var(--on-surface);
+}
+/* After the focus rule, which has equal specificity: a focused checked chip
+   must keep dark text on its amber fill. */
+.chip input[type="radio"]:checked + span {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
 }
 
 .custom-number {
@@ -508,8 +513,8 @@ dialog h2 {
 }
 .btn-ghost { background: transparent; color: var(--on-muted); }
 .btn-ghost:hover { background: var(--surface); color: var(--on-surface); }
-.btn-primary { background: var(--accent); color: oklch(12% 0.02 55); }
-.btn-primary:hover { background: var(--accent-dk); color: var(--on-surface); }
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover { background: var(--accent-hi); }
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
