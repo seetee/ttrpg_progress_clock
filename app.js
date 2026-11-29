@@ -133,7 +133,7 @@ function fmt(n) {
 }
 
 function clockSVG(clock) {
-  const { segments, filled, name, palette: palKey } = clock;
+  const { segments, filled, palette: palKey } = clock;
   const pal = PALETTES[palKey];
   // Small gap between segments, proportionally smaller for low counts
   const GAP = Math.max(1.5, Math.min(4, (360 / segments) * 0.09));
@@ -185,7 +185,7 @@ function renderAll() {
         data-animated="${pal.animated || false}"
         data-sweep="${pal.sweep || false}"
         style="--c-glow:${pal.glow};--c-base:${pal.base};--c-empty:${pal.empty};--fill:${fmt((c.filled / c.segments) * 100)}%;--ratio:${fmt(c.filled / c.segments)}"
-      >${clockSVG(c)}<h2 class="clock-name">${escHtml(c.name)}</h2><div class="card-controls" role="group" aria-label="Controls for ${escHtml(c.name)}"><button class="btn-icon btn-reset" data-action="reset" aria-label="Reset ${escHtml(c.name)}" title="Reset"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg></button><button class="btn-icon btn-edit" data-action="edit" aria-label="Edit ${escHtml(c.name)}" title="Edit"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button><button class="btn-icon btn-delete" data-action="delete" aria-label="Delete ${escHtml(c.name)}" title="Delete"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></li>`;
+      >${clockSVG(c)}<h2 class="clock-name">${escHtml(c.name)}</h2><div class="card-controls" role="group" aria-label="Controls for ${escHtml(c.name)}"><button type="button" class="btn-icon btn-reset" data-action="reset" aria-label="Reset ${escHtml(c.name)}" title="Reset"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/></svg></button><button type="button" class="btn-icon btn-edit" data-action="edit" aria-label="Edit ${escHtml(c.name)}" title="Edit"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg></button><button type="button" class="btn-icon btn-delete" data-action="delete" aria-label="Delete ${escHtml(c.name)}" title="Delete"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg></button></div></li>`;
     })
     .join('');
 }
@@ -253,7 +253,6 @@ function applyEditMode() {
 // ── Clock interaction: tap = advance, long-press = decrement ──────────────────
 let pressTimer = null;
 let pressActive = false;
-let pressSvg = null;
 
 function advance(id) {
   const c = clocks.find(c => c.id === id);
@@ -273,9 +272,8 @@ function decrement(id) {
   if (navigator.vibrate) navigator.vibrate([20, 40, 20]);
 }
 
-function pointerDown(e, id, svg) {
+function pointerDown(id, svg) {
   pressActive = true;
-  pressSvg = svg;
   pressTimer = setTimeout(() => {
     if (!pressActive) return;
     pressActive = false;
@@ -376,7 +374,7 @@ function openDialog(clock = null) {
   if (clock) {
     heading.textContent = 'Edit Clock';
     submit.textContent = 'Save';
-    form.elements['name'].value = clock.name;
+    form.elements.name.value = clock.name;
     const presetVal = SEGMENT_PRESETS.includes(clock.segments) ? String(clock.segments) : 'custom';
     const presetRadio = form.querySelector(`input[name="segments"][value="${presetVal}"]`);
     if (presetRadio) presetRadio.checked = true;
@@ -397,7 +395,7 @@ function openDialog(clock = null) {
   }
 
   dialog.showModal();
-  setTimeout(() => form.elements['name'].focus(), 50);
+  setTimeout(() => form.elements.name.focus(), 50);
 }
 
 // Show the browser's own validation bubble with a custom message, then clear
@@ -411,10 +409,10 @@ function rejectField(input, msg) {
 function handleDialogSubmit(e) {
   e.preventDefault();
   const form = document.getElementById('clock-form');
-  const name = form.elements['name'].value.trim();
+  const name = form.elements.name.value.trim();
   // `required` alone passes a name of only spaces, so check the trimmed value
   if (!name) {
-    rejectField(form.elements['name'], 'Enter a name');
+    rejectField(form.elements.name, 'Enter a name');
     return;
   }
 
@@ -434,7 +432,7 @@ function handleDialogSubmit(e) {
     if (!segments) return;
   }
 
-  const palette = (form.querySelector('input[name="palette"]:checked') || {}).value || 'crimson';
+  const palette = form.querySelector('input[name="palette"]:checked')?.value || 'crimson';
 
   const editedId = editingId;
   if (editedId) {
@@ -483,7 +481,7 @@ function initEvents() {
     if (!card) return;
     svg.setPointerCapture(e.pointerId);
     e.preventDefault(); // no text selection or emulated mouse events during long-press
-    pointerDown(e, card.dataset.id, svg);
+    pointerDown(card.dataset.id, svg);
   });
 
   grid.addEventListener('pointerup', e => {

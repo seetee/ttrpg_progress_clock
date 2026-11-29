@@ -219,6 +219,7 @@ body {
   0%   { filter: brightness(0.4) saturate(0.3); }
   100% { filter: none; }
 }
+/* biome-ignore lint/complexity/noImportantStyles: must beat the pulse animation's higher-specificity rule for one flash */
 .clock-svg.dec-flash { animation: dec-flash 380ms ease-out forwards !important; }
 
 .clock-name {
@@ -472,8 +473,8 @@ dialog h2 {
   transition: border-color var(--ease), background var(--ease);
 }
 .palette-option input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
-.palette-option:has(input:checked) { border-color: var(--accent); background: var(--surface); }
 .palette-option:hover { background: var(--surface); }
+.palette-option:has(input:checked) { border-color: var(--accent); background: var(--surface); }
 .palette-swatch {
   width: 46px;
   height: 46px;
@@ -532,6 +533,7 @@ dialog h2 {
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
+  /* biome-ignore lint/complexity/noImportantStyles: a user's reduced-motion setting must override every animation */
   *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
 }
   </style>
@@ -556,7 +558,7 @@ dialog h2 {
     </div>
 
     <div class="ui-overlay">
-      <button class="edit-toggle" id="edit-toggle"
+      <button type="button" class="edit-toggle" id="edit-toggle"
               aria-label="Edit mode"
               aria-pressed="false"
               title="Edit mode">
@@ -564,7 +566,7 @@ dialog h2 {
           <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
         </svg>
       </button>
-      <button class="fab" id="add-btn" aria-label="Add progress clock" title="Add clock">
+      <button type="button" class="fab" id="add-btn" aria-label="Add progress clock" title="Add clock">
         <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
           <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
         </svg>
