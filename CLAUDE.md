@@ -24,7 +24,7 @@ CSS is inline in `index.html`'s `<style>` block by design — there is no separa
 
 State persists as JSON under the `progress-clocks-v1` localStorage key.
 
-**Animation tempo is data.** `renderAll()` and `updateClock()` both emit `--fill` (a percentage, for the underline rule) and `--ratio` (0–1) onto the card. CSS derives `--breath` from `--ratio`, and *every paced animation on a card must read `--breath`* — a hard-coded duration will beat against the others as a clock fills. Both properties are written in two places; keep them together so they can't drift.
+**Animation tempo is data.** `renderAll()` and `updateClock()` both emit `--fill` (a percentage, for the underline rule) and `--ratio` (0–1) onto the card. CSS derives `--breath` from `--ratio`, and _every paced animation on a card must read `--breath`_ — a hard-coded duration will beat against the others as a clock fills. Both properties are written in two places; keep them together so they can't drift.
 
 **`localStorage` is a trust boundary.** `sanitize()` clamps and coerces on load; without it an unknown palette key throws inside `init()`, leaving a blank page and no in-app recovery. Renaming a palette key is therefore not free — stored clocks reference keys by name, and an unrecognised one falls back to `crimson`. That's cosmetic, not data loss, and there is deliberately no migration map: add one if a rename ever needs to preserve colour for existing installs.
 

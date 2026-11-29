@@ -7,7 +7,7 @@
 
 A minimal, offline-first PWA for Game Masters running tabletop RPG sessions. **Live at [seetee.github.io/ttrpg_progress_clock](https://seetee.github.io/ttrpg_progress_clock/).**
 
-Progress clocks are a tool popularised by *Blades in the Dark*: a circle divided into segments that fills up incrementally as a larger event unfolds — an alarm system tripping, a ritual completing, guards closing in. When the clock is full, something happens.
+Progress clocks are a tool popularised by _Blades in the Dark_: a circle divided into segments that fills up incrementally as a larger event unfolds — an alarm system tripping, a ritual completing, guards closing in. When the clock is full, something happens.
 
 ## Features
 
