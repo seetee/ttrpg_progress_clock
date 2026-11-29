@@ -3,15 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#1a1208">
+  <meta name="theme-color" content="#12190c">
   <meta name="description" content="Progress Clocks — TTRPG session tool for Game Masters">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <title>Progress Clocks</title>
   <meta http-equiv="Content-Security-Policy"
         content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
-                 img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+                 img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <link rel="manifest" href="manifest.json">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <style>
@@ -45,7 +44,9 @@
                   "Liberation Sans Narrow", "Arial Narrow",
                   "DejaVu Sans Condensed", ui-sans-serif, sans-serif;
   color-scheme: dark;
-  font-family: system-ui, -apple-system, sans-serif;
+  scrollbar-color: var(--surface-hi) var(--bg);
+  scrollbar-width: thin;
+  font-family: system-ui, sans-serif;
   font-size: clamp(0.9rem, 2.2vw, 1.05rem);
   line-height: 1.5;
 }
@@ -83,7 +84,7 @@ body {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
   gap: 1.25rem;
-  padding: 1.25rem 1.25rem 7rem;
+  padding: 1.25rem 1.25rem calc(6rem + env(safe-area-inset-bottom));
   align-content: start;
   min-height: 100dvh;
 }
@@ -229,9 +230,10 @@ body {
   text-align: center;
   color: var(--on-surface);
   max-width: 100%;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  /* Wrap rather than truncate: an ellipsis hid the rest of the name with no
+     way to read it. Names are capped at 40 characters, so at most two lines. */
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 /* The rule under the name carries the same count as the ring: a linear read
@@ -282,7 +284,7 @@ body {
 
 .ui-overlay {
   position: fixed;
-  bottom: 1.5rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
   left: 1.5rem;
   right: 1.5rem;
   display: flex;
@@ -425,7 +427,7 @@ dialog h2 {
   color: var(--on-muted);
   font-size: 0.9rem;
   font-weight: 600;
-  transition: all var(--ease);
+  transition: background var(--ease), border-color var(--ease), color var(--ease);
 }
 .chip:hover span, .chip input[type="radio"]:focus-visible + span {
   border-color: var(--accent);
@@ -496,6 +498,14 @@ dialog h2 {
 }
 .palette-option:has(input:checked) .palette-label { color: var(--on-surface); }
 
+/* The radios themselves are invisible, so the global focus ring never shows.
+   Ring their visible stand-ins instead, offset so it differs from "checked". */
+.chip input[type="radio"]:focus-visible + span,
+.palette-option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
 .dialog-actions {
   display: flex;
   justify-content: flex-end;
@@ -521,14 +531,6 @@ dialog h2 {
 
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-::-webkit-scrollbar { width: 6px; background: var(--bg); }
-::-webkit-scrollbar-thumb { background: var(--surface-hi); border-radius: 3px; }
-
-@supports (padding: env(safe-area-inset-bottom)) {
-  .clock-grid  { padding-bottom: calc(6rem + env(safe-area-inset-bottom)); }
-  .ui-overlay  { bottom: calc(1.5rem + env(safe-area-inset-bottom)); }
-}
-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: 1ms !important; }
 }
@@ -539,36 +541,36 @@ dialog h2 {
   <main>
     <h1 class="sr-only">Progress Clocks</h1>
     <ul class="clock-grid" id="clock-grid"></ul>
+
+    <p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>
+
+    <div class="empty-state" id="empty-state" aria-live="polite">
+      <svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true" focusable="false">
+        <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor"
+                stroke-width="10" opacity="0.25"/>
+        <path d="M50 12 A38 38 0 0 1 88 50" fill="none" stroke="currentColor"
+              stroke-width="10" stroke-linecap="round" opacity="0.55"/>
+      </svg>
+      <p>No clocks running.</p>
+      <p class="muted">Tap ✏ to enter edit mode, then + to add one.</p>
+    </div>
+
+    <div class="ui-overlay">
+      <button class="edit-toggle" id="edit-toggle"
+              aria-label="Edit mode"
+              aria-pressed="false"
+              title="Edit mode">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
+          <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
+        </svg>
+      </button>
+      <button class="fab" id="add-btn" aria-label="Add progress clock" title="Add clock">
+        <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
+          <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
+        </svg>
+      </button>
+    </div>
   </main>
-
-  <p class="sr-only" id="sr-status" role="status" aria-live="polite"></p>
-
-  <div class="empty-state" id="empty-state" aria-live="polite">
-    <svg viewBox="0 0 100 100" width="72" height="72" aria-hidden="true" focusable="false">
-      <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor"
-              stroke-width="10" opacity="0.25"/>
-      <path d="M50 12 A38 38 0 0 1 88 50" fill="none" stroke="currentColor"
-            stroke-width="10" stroke-linecap="round" opacity="0.55"/>
-    </svg>
-    <p>No clocks running.</p>
-    <p class="muted">Tap ✏ to enter edit mode, then + to add one.</p>
-  </div>
-
-  <div class="ui-overlay">
-    <button class="edit-toggle" id="edit-toggle"
-            aria-label="Toggle edit mode"
-            aria-pressed="false"
-            title="Toggle edit mode">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
-        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/>
-      </svg>
-    </button>
-    <button class="fab" id="add-btn" aria-label="Add progress clock" title="Add clock">
-      <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true" focusable="false">
-        <path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/>
-      </svg>
-    </button>
-  </div>
 
   <dialog id="clock-dialog" aria-labelledby="dialog-heading">
     <form id="clock-form" method="dialog" novalidate>

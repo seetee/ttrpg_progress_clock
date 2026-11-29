@@ -1,10 +1,11 @@
 # Progress Clocks
 
-[![vibe coded](https://img.shields.io/badge/vibe_coded-%E2%9C%A8-ff69b4?style=flat-square)](https://en.wikipedia.org/wiki/Vibe_coding)
-[![coded with Claude](https://img.shields.io/badge/coded_with-Claude_Code-CC785C?style=flat-square&logo=anthropic)](https://claude.ai/code)
 [![license: AGPL v3](https://img.shields.io/badge/license-AGPL_v3-blue?style=flat-square)](LICENSE)
+[![version](https://img.shields.io/github/v/tag/seetee/ttrpg_progress_clock?style=flat-square&label=version)](https://github.com/seetee/ttrpg_progress_clock/tags)
+[![top language](https://img.shields.io/github/languages/top/seetee/ttrpg_progress_clock?style=flat-square)](https://github.com/seetee/ttrpg_progress_clock)
+[![coded with Claude](https://img.shields.io/badge/coded_with-Claude_Code-CC785C?style=flat-square&logo=anthropic)](https://claude.ai/code)
 
-A minimal, offline-first PWA for Game Masters running tabletop RPG sessions.
+A minimal, offline-first PWA for Game Masters running tabletop RPG sessions. **Live at [seetee.github.io/ttrpg_progress_clock](https://seetee.github.io/ttrpg_progress_clock/).**
 
 Progress clocks are a tool popularised by *Blades in the Dark*: a circle divided into segments that fills up incrementally as a larger event unfolds — an alarm system tripping, a ritual completing, guards closing in. When the clock is full, something happens.
 
@@ -18,6 +19,7 @@ Progress clocks are a tool popularised by *Blades in the Dark*: a circle divided
 - **6 colour palettes** in OKLCH — Crimson, Venom and Cypher pulse; Ember and Frost sweep; Iron stays still
 - **Segment presets** matching standard TTRPG dice: d2, d4, d6, d8, d10, d12, d20, or any custom value from 2–20
 - **Hidden config** — a discreet pencil icon (bottom-left) toggles edit mode; players only see clocks
+- **Second screen** — open the app in another window or tab (say, on a projector for the players) and both stay in step
 - **Screen Wake Lock** — the display stays on during sessions
 - **Fully offline** — service worker caches all assets after first load
 - **Installable** — add to home screen on any device
@@ -25,15 +27,29 @@ Progress clocks are a tool popularised by *Blades in the Dark*: a circle divided
 
 ## Usage
 
-Open `index.html` in any modern browser, or serve the folder with any static file server:
+Serve the folder with any static file server and open <http://localhost:8000/>:
 
 ```bash
-npx serve .
-# or
 python3 -m http.server
 ```
 
+Opening `index.html` straight from disk shows the clocks, but the service worker and install prompt need a server.
+
 To edit clocks (add, rename, reset, delete): tap the **✏ pencil icon** bottom-left to enter edit mode. Tap again to hide the controls before showing the screen to your players.
+
+## Testing
+
+There are no automated tests yet. After a change, check by hand in a served copy:
+
+1. In edit mode, add a clock, then edit and delete it with the keyboard alone; focus must stay on a visible control throughout.
+2. Tap a clock to advance it, long-press to step back; right-click and press-drag-away must not tick.
+3. Tab to a clock: Enter or Space advances it once, even when held; Backspace steps back.
+4. With two tabs open, a tick in one appears in the other.
+5. Reload offline (DevTools → Network → Offline): the app still loads.
+
+## License
+
+[GNU Affero General Public License v3.0](LICENSE).
 
 ## Inspiration and references
 
@@ -52,4 +68,4 @@ Vanilla HTML, CSS, and JavaScript — no build step, no framework, no dependenci
 
 Ticking a clock patches that one card in place rather than re-rendering the grid, so keyboard focus survives and CSS transitions can actually run. Clocks are `<button>`-role controls inside a real list, with changes announced through a live region.
 
-Uses registered custom properties (`@property`), View Transitions, and `@starting-style` — all Baseline. Animations respect `prefers-reduced-motion`. WCAG AA contrast throughout, verified against the brightest point of the background rather than its average.
+Uses registered custom properties (`@property`), View Transitions, and `@starting-style` — all Baseline. Animations respect `prefers-reduced-motion`. All text meets WCAG AA contrast, checked against the brightest point of the background rather than its average. Empty clock segments do not yet reach the 3:1 non-text contrast WCAG asks for.
