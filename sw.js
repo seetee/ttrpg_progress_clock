@@ -1,4 +1,4 @@
-const CACHE = 'progress-clocks-v5';
+const CACHE = 'progress-clocks-v6';
 const ASSETS = ['./', './index.html', './app.js', './manifest.json', './icon.svg', './icon-maskable.svg'];
 
 self.addEventListener('install', e => {
