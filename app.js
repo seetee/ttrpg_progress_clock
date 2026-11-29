@@ -349,11 +349,20 @@ function openDialog(clock = null) {
   setTimeout(() => form.elements['name'].focus(), 50);
 }
 
+// Show the browser's own validation bubble with a custom message, then clear
+// the error so the field is valid again as soon as the user edits it.
+function rejectField(input, msg) {
+  input.setCustomValidity(msg);
+  input.reportValidity();
+  input.setCustomValidity('');
+}
+
 function handleDialogSubmit(e) {
   e.preventDefault();
   const form = document.getElementById('clock-form');
   const name = form.elements['name'].value.trim();
-  if (!name) { form.elements['name'].reportValidity(); return; }
+  // `required` alone passes a name of only spaces, so check the trimmed value
+  if (!name) { rejectField(form.elements['name'], 'Enter a name'); return; }
 
   const checkedSeg = form.querySelector('input[name="segments"]:checked');
   if (!checkedSeg) return; // shouldn't happen, but guard anyway
@@ -363,9 +372,7 @@ function handleDialogSubmit(e) {
     const custom = document.getElementById('f-custom');
     segments = parseInt(custom.value, 10);
     if (!segments || segments < 2 || segments > 20) {
-      custom.setCustomValidity('Enter a number from 2 to 20');
-      custom.reportValidity();
-      custom.setCustomValidity('');
+      rejectField(custom, 'Enter a number from 2 to 20');
       return;
     }
   } else {
