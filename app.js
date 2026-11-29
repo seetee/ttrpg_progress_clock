@@ -201,10 +201,18 @@ function announce(msg) {
 
 // Cards genuinely appearing/disappearing (add, edit, delete) get a cross-fade.
 // Ticking never comes through here — updateClock() patches in place instead.
+// Resolves once the new grid is in the DOM, so callers can move focus into it.
 function render() {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduced || !document.startViewTransition) { renderAll(); return; }
-  document.startViewTransition(() => renderAll());
+  if (reduced || !document.startViewTransition) { renderAll(); return Promise.resolve(); }
+  return document.startViewTransition(renderAll).updateCallbackDone;
+}
+
+// A rebuild destroys the focused control; move focus to its replacement, or
+// to the add button when the card is gone.
+function focusCardControl(id, selector) {
+  const el = id && document.querySelector(`.clock-card[data-id="${CSS.escape(id)}"] ${selector}`);
+  (el || document.getElementById('add-btn')).focus();
 }
 
 function escHtml(s) {
@@ -270,10 +278,13 @@ function pointerCancel() {
 // ── Card action buttons ───────────────────────────────────────────────────────
 function handleCardAction(action, id) {
   if (action === 'delete') {
-    if (!confirm('Delete this clock?')) return;
-    clocks = clocks.filter(c => c.id !== id);
+    const i = clocks.findIndex(c => c.id === id);
+    if (i === -1 || !confirm(`Delete “${clocks[i].name}”?`)) return;
+    const [gone] = clocks.splice(i, 1);
     save();
-    render();
+    announce(`${gone.name} deleted`);
+    // Land on the delete button of whichever card slid into its place
+    render().then(() => focusCardControl((clocks[i] ?? clocks[i - 1])?.id, '[data-action="delete"]'));
   }
   if (action === 'reset') {
     const c = clocks.find(c => c.id === id);
@@ -384,8 +395,9 @@ function handleDialogSubmit(e) {
 
   const palette = (form.querySelector('input[name="palette"]:checked') || {}).value || 'crimson';
 
-  if (editingId) {
-    const c = clocks.find(c => c.id === editingId);
+  const editedId = editingId;
+  if (editedId) {
+    const c = clocks.find(c => c.id === editedId);
     if (c) {
       c.name    = name;
       c.palette = palette;
@@ -397,11 +409,15 @@ function handleDialogSubmit(e) {
     editingId = null;
   } else {
     clocks.push({ id: crypto.randomUUID(), name, segments, filled: 0, palette });
+    announce(`${name} added`);
   }
 
   save();
-  render();
+  // Closing returns focus to the opener; for Edit that button is about to be
+  // replaced, so focus its successor once the rebuild lands. The FAB survives.
+  const rendered = render();
   document.getElementById('clock-dialog').close();
+  if (editedId) rendered.then(() => focusCardControl(editedId, '[data-action="edit"]'));
 }
 
 // ── Wake Lock (keep screen on) ────────────────────────────────────────────────
