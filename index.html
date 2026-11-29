@@ -146,7 +146,9 @@ body {
   aspect-ratio: 1;
   cursor: pointer;
   user-select: none;
-  touch-action: none;
+  /* pan-y keeps the page scrollable from a clock; a scroll fires
+     pointercancel, which aborts the press. */
+  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
   border-radius: 50%;
   display: block;

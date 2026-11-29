@@ -410,11 +410,11 @@ function initEvents() {
   // Pointer events — delegated to grid
   grid.addEventListener('pointerdown', e => {
     const svg = e.target.closest('.clock-svg');
-    if (!svg) return;
+    if (!svg || e.button !== 0) return; // right/middle click must not tick
     const card = svg.closest('.clock-card');
     if (!card) return;
     svg.setPointerCapture(e.pointerId);
-    e.preventDefault(); // prevent scroll/zoom during long-press
+    e.preventDefault(); // no text selection or emulated mouse events during long-press
     pointerDown(e, card.dataset.id, svg);
   });
 
@@ -423,6 +423,11 @@ function initEvents() {
     if (!svg) return;
     const card = svg.closest('.clock-card');
     if (!card) return;
+    // Capture routes the release here even off the clock; dragging away cancels.
+    if (document.elementFromPoint(e.clientX, e.clientY)?.closest('.clock-svg') !== svg) {
+      pointerCancel();
+      return;
+    }
     pointerUp(card.dataset.id);
   });
 
