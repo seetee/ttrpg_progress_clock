@@ -12,7 +12,7 @@ Progress clocks are a tool popularised by _Blades in the Dark_: a circle divided
 ## Features
 
 - **Tap** a clock to advance it one step
-- **Long-press** (hold ~½ second) to undo the last step — a dim flash confirms it
+- **Long-press** (hold ~½ second) to undo the last step — a dim flash confirms it. In edit mode, a **−** button on each card does the same without a long-press
 - **Keyboard** — Tab to a clock, then Enter or Space to advance, Backspace to step back
 - **Grid view** — all active clocks visible at a glance
 - **Escalating tempo** — a clock's animation is a function of how full it is. Empty, it sits near-dormant at a 7-second cycle and doesn't flash at all; at the last segment it pulses and sweeps at 1.7 seconds. Dread you can see from across the table without reading the numbers.
@@ -35,7 +35,7 @@ python3 -m http.server
 
 The app is built from native ES modules, which browsers refuse to load from `file://`, so opening `index.html` straight from disk shows a blank page.
 
-To edit clocks (add, rename, reset, delete): tap the **✏ pencil icon** bottom-left to enter edit mode. Tap again to hide the controls before showing the screen to your players.
+To edit clocks (add, rename, step back, reset, delete): tap the **✏ pencil icon** bottom-left to enter edit mode. Tap again to hide the controls before showing the screen to your players.
 
 ## Testing
 

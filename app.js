@@ -64,6 +64,8 @@ function handleCardAction(action, id) {
         view.focusCardControl((clocks[index] ?? clocks[index - 1])?.id, '[data-action="delete"]'),
       );
   }
+  // The visible alternative to long-press and Backspace, for anyone who can use neither
+  if (action === 'decrement') decrement(id);
   if (action === 'reset') {
     const c = model.reset(id);
     if (c) view.updateClock(c);
