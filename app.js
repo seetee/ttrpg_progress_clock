@@ -436,7 +436,7 @@ function initEvents() {
   // Keyboard: Enter/Space on focused SVG = advance; Backspace = decrement
   grid.addEventListener('keydown', e => {
     const svg = e.target.closest('.clock-svg');
-    if (!svg) return;
+    if (!svg || e.repeat) return; // a held key must not race the clock to full
     const card = svg.closest('.clock-card');
     if (!card) return;
     const id = card.dataset.id;
