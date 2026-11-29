@@ -83,7 +83,8 @@ function sanitize(raw) {
       name:     c.name,
       segments,
       filled:   Math.min(segments, Math.max(0, Math.round(Number(c.filled)) || 0)),
-      palette:  c.palette in PALETTES ? c.palette : 'crimson',
+      // hasOwn, not `in`: `in` also accepts inherited keys like "constructor"
+      palette:  Object.hasOwn(PALETTES, c.palette) ? c.palette : 'crimson',
     }];
   });
 }
