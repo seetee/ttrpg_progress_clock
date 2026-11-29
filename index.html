@@ -334,7 +334,6 @@ dialog {
   color: var(--on-surface);
   border: 1px solid var(--faint);
   border-radius: var(--radius-lg);
-  padding: 2rem;
   max-width: min(460px, calc(100vw - 2rem));
   width: 100%;
   margin: auto;
@@ -347,6 +346,9 @@ dialog {
   transition: opacity 200ms ease, transform 200ms ease,
               overlay 200ms ease allow-discrete, display 200ms ease allow-discrete;
 }
+/* Padding lives on the form, not the dialog: a click on the dialog element
+   itself is how app.js recognises a backdrop click. */
+dialog > form { padding: 2rem; }
 dialog[open] { opacity: 1; transform: none; }
 @starting-style {
   dialog[open] { opacity: 0; transform: scale(0.97) translateY(10px); }
