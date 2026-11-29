@@ -162,7 +162,7 @@ function renderAll() {
     const done = c.filled === c.segments;
     return `<li
         class="clock-card${done ? ' is-complete' : ''}"
-        data-id="${c.id}"
+        data-id="${escHtml(c.id)}"
         data-animated="${pal.animated || false}"
         data-sweep="${pal.sweep || false}"
         style="--c-glow:${pal.glow};--c-base:${pal.base};--c-empty:${pal.empty};--fill:${fmt(c.filled / c.segments * 100)}%;--ratio:${fmt(c.filled / c.segments)}"
@@ -175,7 +175,7 @@ function renderAll() {
 // once) and restarts every CSS transition from scratch.
 function updateClock(id) {
   const c    = clocks.find(c => c.id === id);
-  const card = document.querySelector(`.clock-card[data-id="${id}"]`);
+  const card = document.querySelector(`.clock-card[data-id="${CSS.escape(id)}"]`);
   if (!c || !card) return;
 
   const svg = card.querySelector('.clock-svg');
