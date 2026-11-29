@@ -77,12 +77,16 @@ function load() {
 // no way back — so a palette rename would have bricked every existing install.
 function sanitize(raw) {
   if (!Array.isArray(raw)) return [];
+  const seen = new Set(); // a duplicate id would make two cards drive one clock
   return raw.flatMap(c => {
     if (!c || typeof c !== 'object' || !c.id || typeof c.name !== 'string') return [];
+    const id = String(c.id);
+    if (seen.has(id)) return [];
+    seen.add(id);
     const segments = Math.min(20, Math.max(2, Math.round(Number(c.segments)) || 6));
     return [{
-      id:       String(c.id),
-      name:     c.name,
+      id,
+      name:     c.name.slice(0, 40), // the form's maxlength; the card layout assumes it
       segments,
       filled:   Math.min(segments, Math.max(0, Math.round(Number(c.filled)) || 0)),
       // hasOwn, not `in`: `in` also accepts inherited keys like "constructor"
